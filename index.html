@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>虛擬電路實驗台：串聯與並聯</title>
+<meta name="description" content="拖拉電池、燈泡、開關，接成串聯或並聯電路，觀察燈泡亮度變化。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#stage">跳到工作區</a>
+<header class="top">
+  <h1>⚡ 虛擬電路實驗台</h1>
+  <p class="sub">拖拉零件、接上導線，看看燈泡會怎麼亮！</p>
+  <div class="stars" aria-live="polite">我的星星：<strong id="starCount">0</strong> / 4 ★</div>
+</header>
+
+<main class="layout">
+  <section id="palette" aria-label="零件區">
+    <h2>零件區</h2>
+    <p class="hint small">拖到工作區，或按一下就會放進去</p>
+    <div class="parts">
+      <button type="button" class="part" data-add="battery"><span class="ico" aria-hidden="true">🔋</span>電池</button>
+      <button type="button" class="part" data-add="bulb"><span class="ico" aria-hidden="true">💡</span>燈泡</button>
+      <button type="button" class="part" data-add="switch"><span class="ico" aria-hidden="true">🔘</span>開關</button>
+      <button type="button" class="part" id="wireBtn" aria-pressed="false"><span class="ico" aria-hidden="true">🧵</span>導線</button>
+    </div>
+    <p class="hint small" id="wireHint">導線：點一個接點（圓圈），再點另一個接點，就接好了。</p>
+    <h3>範例</h3>
+    <div class="parts">
+      <button type="button" class="btn" id="exSeries">串聯範例</button>
+      <button type="button" class="btn" id="exParallel">並聯範例</button>
+    </div>
+  </section>
+
+  <section class="center" aria-label="工作區">
+    <div id="status" class="status info" role="status" aria-live="polite"></div>
+    <div class="stagewrap">
+      <svg id="stage" viewBox="0 0 1000 600" role="application" aria-label="電路工作區。按 Tab 在零件之間移動，方向鍵移動零件，Delete 刪除。" tabindex="-1"></svg>
+    </div>
+    <div id="tools" class="tools" aria-label="選取的零件工具">
+      <span id="selName" class="selname">尚未選取零件</span>
+      <div id="grpBattery" hidden class="grp">
+        <span class="lbl">電池顆數</span>
+        <button type="button" class="btn cell" data-cells="1">1 顆</button>
+        <button type="button" class="btn cell" data-cells="2">2 顆</button>
+        <button type="button" class="btn cell" data-cells="3">3 顆</button>
+        <button type="button" class="btn" id="flipBtn">↔ 翻面</button>
+      </div>
+      <div id="grpBulb" hidden class="grp">
+        <button type="button" class="btn" id="breakBtn">💥 弄壞燈泡</button>
+      </div>
+      <div id="grpSwitch" hidden class="grp">
+        <button type="button" class="btn" id="toggleBtn">🔘 按開關</button>
+      </div>
+      <button type="button" class="btn danger" id="delBtn" disabled>🗑 刪除選取</button>
+      <button type="button" class="btn" id="clearBtn">全部清空</button>
+    </div>
+  </section>
+
+  <aside class="panel" aria-label="預測與挑戰">
+    <section class="card" id="predictCard">
+      <h2>🔮 預測模式</h2>
+      <label class="switchrow"><input type="checkbox" id="predictOn"> <span>開啟預測模式</span></label>
+      <div id="predictBody" hidden>
+        <p>接下來我要<strong>按開關、換電池顆數或弄壞燈泡</strong>。燈泡整體會…</p>
+        <div class="choices" role="radiogroup" aria-label="我的預測">
+          <button type="button" class="btn choice" role="radio" aria-checked="false" data-p="up">🔆 變亮</button>
+          <button type="button" class="btn choice" role="radio" aria-checked="false" data-p="down">🌙 變暗</button>
+          <button type="button" class="btn choice" role="radio" aria-checked="false" data-p="same">⚖ 不變</button>
+        </div>
+        <p id="predictMsg" class="pmsg" role="status" aria-live="polite">先選預測，再動手驗證！</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🏆 挑戰任務</h2>
+      <ol id="challenges" class="chal"></ol>
+    </section>
+
+    <details class="card" open>
+      <summary>📖 使用說明</summary>
+      <ol class="help">
+        <li>把零件拖進工作區（或按一下零件）。</li>
+        <li>點一個接點（圓圈），再點另一個接點，接上導線。也可以從一個圓圈直接拖到另一個圓圈。</li>
+        <li>點一下零件可選取，再用下方按鈕改電池顆數、弄壞燈泡或刪除。點開關可打開或關上。</li>
+        <li>點導線可選取，再按「刪除選取」。</li>
+        <li>鍵盤：Tab 移動、Enter 選取或接線、方向鍵移動零件、Delete 刪除。</li>
+      </ol>
+    </details>
+
+    <section class="card">
+      <h2>🧹 資料</h2>
+      <p class="small">星星與電路只存在這台裝置的瀏覽器裡，不會上傳。</p>
+      <button type="button" class="btn danger" id="resetBtn">清除儲存的資料</button>
+    </section>
+  </aside>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:1em">這個工具需要開啟 JavaScript 才能使用。</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>
